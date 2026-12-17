@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>improve — Портфолио IT-разработчика</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. ДИЗАЙН-ТОКЕНЫ И ТЕМЫ (Editorial Neo-Minimalism + Acid Lime)
+       ========================================================================== */
+    :root {
+      --bg: #f4f2ec;
+      --bg-alt: #ece9e0;
+      --surface: #fffefa;
+      --surface-glass: rgba(244, 242, 236, 0.78);
+      --ink: #191a1c;
+      --ink-secondary: #52555a;
+      --ink-muted: #787c82;
+      --border: rgba(25, 26, 28, 0.1);
+      --border-strong: rgba(25, 26, 28, 0.22);
+      --accent: #c8f169;
+      --accent-dark: #8cae38;
+      --accent-ink: #14170c;
+      --accent-soft: rgba(200, 241, 105, 0.28);
+      --shadow-sm: 0 2px 10px rgba(25, 26, 28, 0.04);
+      --shadow-md: 0 12px 32px rgba(25, 26, 28, 0.08);
+      --shadow-lg: 0 24px 60px rgba(25, 26, 28, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 18px;
+      --radius-lg: 28px;
+      --radius-pill: 999px;
+      --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --transition: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      --header-h: 76px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111315;
+      --bg-alt: #16191c;
+      --surface: #191c1f;
+      --surface-glass: rgba(17, 19, 21, 0.78);
+      --ink: #f3f3ed;
+      --ink-secondary: #b2b5b8;
+      --ink-muted: #7e8388;
+      --border: rgba(243, 243, 237, 0.1);
+      --border-strong: rgba(243, 243, 237, 0.22);
+      --accent: #c8f169;
+      --accent-dark: #a6d145;
+      --accent-ink: #111408;
+      --accent-soft: rgba(200, 241, 105, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 26px 68px rgba(0, 0, 0, 0.6);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Тонкая сетка на фоне */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 72px 72px;
+      opacity: 0.25;
+      mask-image: radial-gradient(circle at 50% 20%, black 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at 50% 20%, black 20%, transparent 80%);
+    }
+
+    /* Прогресс-бар чтения сверху */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+      z-index: 1200;
+      box-shadow: 0 0 12px rgba(200, 241, 105, 0.7);
+      transition: width 0.08s linear;
+    }
+
+    /* Кастомный фолловер курсора (на десктопах) */
+    .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1px solid var(--accent-dark);
+      pointer-events: none;
+      z-index: 2000;
+      transform: translate(-50%, -50%);
+      transition: width 0.25s ease, height 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
+      mix-blend-mode: difference;
+      opacity: 0;
+    }
+    .cursor-dot.active {
+      opacity: 1;
+    }
+    .cursor-dot.hovering {
+      width: 42px;
+      height: 42px;
+      background: rgba(200, 241, 105, 0.35);
+    }
+    @media (hover: none), (pointer: coarse) {
+      .cursor-dot { display: none; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       2. ШАПКА (Glassmorphic Sticky Header)
+       ========================================================================== */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 1000;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.3s ease;
+    }
+
+    .header.scrolled {
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 1rem;
+      box-shadow: 0 4px 14px rgba(140, 174, 56, 0.35);
+      transition: transform var(--transition);
+    }
+
+    .brand:hover .brand-mark {
+      transform: rotate(-8deg) scale(1.06);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+
+    .nav-link {
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      color: var(--ink-secondary);
+      transition: color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-toggle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.25s ease, transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border-strong);
+      transform: scale(1.06);
+    }
+
+    .theme-toggle svg {
+      width: 19px;
+      height: 19px;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .theme-toggle.spinning svg {
+      transform: rotate(360deg);
+    }
+
+    .icon-moon { display: block; }
+    .icon-sun { display: none; }
+    [data-theme="dark"] .icon-moon { display: none; }
+    [data-theme="dark"] .icon-sun { display: block; }
+
+    .menu-btn {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .menu-btn span {
+      width: 18px;
+      height: 2px;
+      background: var(--ink);
+      border-radius: 2px;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .menu-btn.open span:nth-child(1) { transform: translateY(3.5px) rotate(45deg); }
+    .menu-btn.open span:nth-child(2) { transform: translateY(-3.5px) rotate(-45deg); }
+
+    /* Мобильное меню */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px 24px;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 999;
+      box-shadow: var(--shadow-md);
+      transform: translateY(-16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .mobile-nav.open {
+      display: flex;
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-nav a {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .mobile-nav a.active,
+    .mobile-nav a:hover {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       3. HERO-СЕКЦИЯ И 3D-КАРТОЧКА
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      padding: calc(var(--header-h) + 56px) 0 80px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Интерактивное радиальное свечение за курсором */
+    .hero-spotlight {
+      position: absolute;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200, 241, 105, 0.22) 0%, rgba(200, 241, 105, 0) 68%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      top: 40%;
+      left: 65%;
+      z-index: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    [data-theme="dark"] .hero-spotlight {
+      background: radial-gradient(circle, rgba(200, 241, 105, 0.12) 0%, rgba(200, 241, 105, 0) 68%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #65a30d;
+      position: relative;
+    }
+
+    .status-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-dark);
+      animation: pulse 2s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+      margin-bottom: 22px;
+    }
+
+    .hero-title .accent-word {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+
+    .hero-title .accent-word::after {
+      content: '';
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: 6px;
+      height: 18px;
+      background: var(--accent);
+      z-index: -1;
+      border-radius: 4px;
+      transform: skewX(-6deg);
+    }
+
+    [data-theme="dark"] .hero-title .accent-word::after {
+      opacity: 0.32;
+    }
+
+    .hero-subtitle {
+      font-size: 1.12rem;
+      color: var(--ink-secondary);
+      max-width: 520px;
+      margin-bottom: 34px;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    /* Кнопки с микро-взаимодействиями */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 28px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: transform var(--transition), box-shadow var(--transition), background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--surface);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 14px 28px rgba(140, 174, 56, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-3px);
+      border-color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Staggered entrance для Hero */
+    .hero-anim {
+      opacity: 0;
+      transform: translateY(26px);
+      animation: heroIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .hero-anim.d1 { animation-delay: 0.08s; }
+    .hero-anim.d2 { animation-delay: 0.2s; }
+    .hero-anim.d3 { animation-delay: 0.32s; }
+    .hero-anim.d4 { animation-delay: 0.44s; }
+
+    @keyframes heroIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Интерактивная 3D-карточка в Hero */
+    .hero-visual {
+      perspective: 1200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 4.6;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+
+    /* Орбитальные вращающиеся кольца */
+    .orbit {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed var(--border-strong);
+      pointer-events: none;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .orbit-1 {
+      width: 280px;
+      height: 280px;
+      animation: spin 26s linear infinite;
+    }
+
+    .orbit-2 {
+      width: 390px;
+      height: 390px;
+      border-color: rgba(140, 174, 56, 0.4);
+      animation: spin-reverse 38s linear infinite;
+    }
+
+    .orbit-dot {
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent-dark);
+      transform: translateX(-50%);
+    }
+
+    @keyframes spin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes spin-reverse {
+      from { transform: translate(-50%, -50%) rotate(360deg); }
+      to { transform: translate(-50%, -50%) rotate(0deg); }
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-strong);
+    }
+
+    .window-dots span:first-child { background: #ef4444; }
+    .window-dots span:nth-child(2) { background: #f59e0b; }
+    .window-dots span:nth-child(3) { background: var(--accent-dark); }
+
+    .card-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .code-snippet {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.75;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      color: var(--ink-secondary);
+      transform: translateZ(26px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-snippet .kw { color: #7c3aed; font-weight: 500; }
+    [data-theme="dark"] .code-snippet .kw { color: #c084fc; }
+    .code-snippet .str { color: #4d7c0f; }
+    [data-theme="dark"] .code-snippet .str { color: var(--accent); }
+    .code-snippet .fn { color: var(--ink); font-weight: 500; }
+
+    .card-metrics {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      transform: translateZ(18px);
+    }
+
+    .metric-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .metric-pill span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .metric-pill strong {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       4. ОБЩИЕ СТИЛИ СЕКЦИЙ И REVEAL-АНИМАЦИЙ
+       ========================================================================== */
+    section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 52px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-dark);
+      font-weight: 500;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .section-desc {
+      max-width: 420px;
+      color: var(--ink-secondary);
+      font-size: 0.98rem;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .delay-1 { transition-delay: 0.08s; }
+    .delay-2 { transition-delay: 0.16s; }
+    .delay-3 { transition-delay: 0.24s; }
+    .delay-4 { transition-delay: 0.32s; }
+
+    /* ==========================================================================
+       5. СЕКЦИЯ «ОБО МНЕ» И СЧЁТЧИКИ
+       ========================================================================== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: stretch;
+    }
+
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 38px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .about-card p {
+      font-size: 1.08rem;
+      color: var(--ink-secondary);
+      line-height: 1.75;
+    }
+
+    .stack-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .tag:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
+      transform: translateY(-2px);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), border-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-dark);
+    }
+
+    .stat-num {
+      font-size: clamp(2.1rem, 3.5vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       6. СЕКЦИЯ «НАВЫКИ»
+       ========================================================================== */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), border-color 0.25s ease, box-shadow 0.3s ease;
+    }
+
+    .skill-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .skill-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .skill-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .skill-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .skill-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .skill-pct {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-alt);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+      border-radius: var(--radius-pill);
+      transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       7. СЕКЦИЯ «ПРОЕКТЫ» И ФИЛЬТРАЦИЯ
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .filter-count {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 24px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow 0.3s ease, border-color 0.25s ease, opacity 0.3s ease;
+    }
+
+    .project-card.hidden {
+      display: none;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .project-preview {
+      height: 190px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-1 { background: linear-gradient(135deg, #1b1e16 0%, #3a4a1c 60%, #c8f169 100%); color: #f4f2ec; }
+    .preview-2 { background: linear-gradient(135deg, #14181d 0%, #2a333c 65%, #8cae38 100%); color: #f4f2ec; }
+    .preview-3 { background: linear-gradient(135deg, #27272a 0%, #52525b 55%, #d9f99d 100%); color: #f4f2ec; }
+    .preview-4 { background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #a3e635 100%); color: #f4f2ec; }
+    .preview-5 { background: linear-gradient(135deg, #18181b 0%, #3f3f46 55%, #bef264 100%); color: #f4f2ec; }
+    .preview-6 { background: linear-gradient(135deg, #1c1917 0%, #44403c 60%, #c8f169 100%); color: #f4f2ec; }
+
+    .preview-cat {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      align-self: flex-start;
+    }
+
+    .preview-title-big {
+      font-weight: 800;
+      font-size: 1.45rem;
+      letter-spacing: -0.03em;
+      opacity: 0.92;
+    }
+
+    .project-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .project-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .project-desc {
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      flex: 1;
+    }
+
+    .project-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-alt);
+      color: var(--ink-secondary);
+    }
+
+    .open-arrow {
+      font-family: var(--font-mono);
+      color: var(--accent-dark);
+      transition: transform 0.25s ease;
+    }
+
+    .project-card:hover .open-arrow {
+      transform: translateX(4px);
+    }
+
+    /* ==========================================================================
+       8. МОДАЛЬНОЕ ОКНО ПРОЕКТА
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 19, 21, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: 1500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      transform: scale(0.94) translateY(20px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(25, 26, 28, 0.55);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      z-index: 2;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
+      transform: rotate(90deg);
+    }
+
+    .modal-banner {
+      height: 170px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .modal-content {
+      padding: 28px 32px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-content h3 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .modal-content h4 {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .modal-features {
+      padding-left: 18px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
+       9. СЕКЦИЯ «КОНТАКТЫ» И ФОРМА
+       ========================================================================== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 32px;
+    }
+
+    .contact-info-card,
+    .contact-form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .contact-info-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .email-box {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .email-text {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .copy-btn {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--accent-ink);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .form-control.error {
+      border-color: #ef4444;
+    }
+
+    .field-error {
+      font-size: 0.78rem;
+      color: #ef4444;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    /* Уведомление Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 14px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 2000;
+      transform: translateY(80px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ==========================================================================
+       10. ПОДВАЛ (Footer)
+       ========================================================================== */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      background: var(--bg);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .back-to-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .back-to-top:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-dark);
+    }
+
+    /* ==========================================================================
+       11. АДАПТИВНОСТЬ
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .about-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding-top: calc(var(--header-h) + 32px);
+      }
+      .hero-visual {
+        margin-top: 20px;
+      }
+      .nav {
+        display: none;
+      }
+      .menu-btn {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 600px) {
+      section {
+        padding: 72px 0;
+      }
+      .about-card,
+      .contact-info-card,
+      .contact-form-card {
+        padding: 24px;
+      }
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Прогресс-бар чтения -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Кастомный фолловер курсора -->
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- Шапка -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="#home" class="brand">
+        <span class="brand-mark">i.</span>
+        <span>improve</span>
+      </a>
+
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#home" class="nav-link active">Главная</a>
+        <a href="#about" class="nav-link">Обо мне</a>
+        <a href="#skills" class="nav-link">Навыки</a>
+        <a href="#projects" class="nav-link">Проекты</a>
+        <a href="#contact" class="nav-link">Контакты</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Переключить тему">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button class="menu-btn" id="menuBtn" aria-label="Открыть меню">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Мобильное меню -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#home" class="mobile-link active">Главная</a>
+    <a href="#about" class="mobile-link">Обо мне</a>
+    <a href="#skills" class="mobile-link">Навыки</a>
+    <a href="#projects" class="mobile-link">Проекты</a>
+    <a href="#contact" class="mobile-link">Контакты</a>
+  </div>
+
+  <main>
+    <!-- ГЛАВНАЯ (HERO) -->
+    <section class="hero" id="home">
+      <div class="hero-spotlight" id="heroSpotlight"></div>
+      <div class="container hero-grid">
+        <div>
+          <div class="status-badge hero-anim d1">
+            <span class="status-dot"></span>
+            <span>Открыт к проектам / Portfolio 2026</span>
+          </div>
+
+          <h1 class="hero-title hero-anim d2">
+            Идеи становятся <span class="accent-word">решениями.</span>
+          </h1>
+
+          <p class="hero-subtitle hero-anim d3">
+            Создаю современные, быстрые и визуально выразительные веб-интерфейсы с продуманным UX, адаптивной вёрсткой и плавными анимациями.
+          </p>
+
+          <div class="hero-actions hero-anim d4">
+            <a href="#projects" class="btn btn-primary">
+              <span>Смотреть проекты</span>
+              <span>→</span>
+            </a>
+            <a href="#contact" class="btn btn-secondary">Связаться</a>
+          </div>
+        </div>
+
+        <div class="hero-visual hero-anim d3">
+          <div class="hero-card" id="heroCard">
+            <div class="orbit orbit-1"><span class="orbit-dot"></span></div>
+            <div class="orbit orbit-2"><span class="orbit-dot"></span></div>
+
+            <div class="card-top">
+              <div class="window-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="card-badge">v2.0 • coursework</span>
+            </div>
+
+            <div class="code-snippet">
+              <div><span class="kw">const</span> <span class="fn">developer</span> = {</div>
+              <div>&nbsp;&nbsp;brand: <span class="str">'improve'</span>,</div>
+              <div>&nbsp;&nbsp;focus: <span class="str">'Frontend & UI/UX'</span>,</div>
+              <div>&nbsp;&nbsp;stack: [<span class="str">'HTML'</span>, <span class="str">'CSS'</span>, <span class="str">'JS'</span>],</div>
+              <div>&nbsp;&nbsp;quality: <span class="str">'100%'</span></div>
+              <div>};</div>
+            </div>
+
+            <div class="card-metrics">
+              <div class="metric-pill">
+                <span>Lighthouse</span>
+                <strong>99 / 100</strong>
+              </div>
+              <div class="metric-pill">
+                <span>Анимации</span>
+                <strong>60 FPS</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ОБО МНЕ -->
+    <section id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-kicker">01 / Обо мне</span>
+            <h2 class="section-title">Код, дизайн и внимание к деталям</h2>
+          </div>
+          <p class="section-desc">Объединяю чистую архитектуру клиентского кода с принципами редакционного минимализма.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card reveal delay-1">
+            <div>
+              <p>
+                Привет! Проект <strong>improve</strong> — это демонстрация современного подхода к веб-разработке. Я проектирую интерфейсы, которые одинаково уверенно работают на больших мониторах и смартфонах, быстро загружаются и вызывают приятные эмоции при взаимодействии.
+              </p>
+              <p style="margin-top: 14px;">
+                В работе придерживаюсь семантической разметки, дизайн-токенов на CSS-переменных и чистого JavaScript без лишних зависимостей.
+              </p>
+            </div>
+            <div class="stack-tags">
+              <span class="tag">HTML5</span>
+              <span class="tag">CSS3 / Grid / Flex</span>
+              <span class="tag">JavaScript ES6+</span>
+              <span class="tag">React</span>
+              <span class="tag">UI/UX</span>
+              <span class="tag">Git</span>
+            </div>
+          </div>
+
+          <div class="stats-grid reveal delay-2">
+            <div class="stat-card">
+              <div class="stat-num" data-target="12" data-suffix="+">0</div>
+              <div class="stat-label">Учебных проектов</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" data-target="100" data-suffix="%">0</div>
+              <div class="stat-label">Адаптивная вёрстка</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" data-target="3" data-suffix="+">0</div>
+              <div class="stat-label">Года в IT-обучении</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" data-target="24" data-suffix="/7">0</div>
+              <div class="stat-label">Фокус на качестве</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- НАВЫКИ -->
+    <section id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-kicker">02 / Навыки</span>
+            <h2 class="section-title">Технологический стек</h2>
+          </div>
+          <p class="section-desc">Инструменты и компетенции, которые применяются в разработке интерфейсов.</p>
+        </div>
+
+        <div class="skills-grid">
+          <div class="skill-card reveal delay-1">
+            <div class="skill-head">
+              <div class="skill-title-wrap">
+                <span class="skill-icon">&lt;/&gt;</span>
+                <span class="skill-name">HTML / CSS / Адаптивность</span>
+              </div>
+              <span class="skill-pct">95%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" data-width="95%"></div>
+            </div>
+          </div>
+
+          <div class="skill-card reveal delay-2">
+            <div class="skill-head">
+              <div class="skill-title-wrap">
+                <span class="skill-icon">JS</span>
+                <span class="skill-name">JavaScript / ES6+</span>
+              </div>
+              <span class="skill-pct">88%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" data-width="88%"></div>
+            </div>
+          </div>
+
+          <div class="skill-card reveal delay-3">
+            <div class="skill-head">
+              <div class="skill-title-wrap">
+                <span class="skill-icon">UI</span>
+                <span class="skill-name">UI/UX и дизайн-системы</span>
+              </div>
+              <span class="skill-pct">85%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" data-width="85%"></div>
+            </div>
+          </div>
+
+          <div class="skill-card reveal delay-1">
+            <div class="skill-head">
+              <div class="skill-title-wrap">
+                <span class="skill-icon">GT</span>
+                <span class="skill-name">Git &amp; Оптимизация</span>
+              </div>
+              <span class="skill-pct">80%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" data-width="80%"></div>
+            </div>
+          </div>
+
+          <div class="skill-card reveal delay-2">
+            <div class="skill-head">
+              <div class="skill-title-wrap">
+                <span class="skill-icon">R</span>
+                <span class="skill-name">React / Frontend</span>
+              </div>
+              <span class="skill-pct">76%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" data-width="76%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПРОЕКТЫ -->
+    <section id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-kicker">03 / Проекты</span>
+            <h2 class="section-title">Избранные работы</h2>
+          </div>
+          <p class="section-desc">Нажмите на любую карточку, чтобы открыть подробное описание архитектуры и особенностей.</p>
+        </div>
+
+        <div class="filter-bar reveal">
+          <div class="filter-tabs" role="tablist" aria-label="Фильтр проектов">
+            <button class="filter-btn active" data-filter="all">Все</button>
+            <button class="filter-btn" data-filter="web">Веб-сайты</button>
+            <button class="filter-btn" data-filter="uiux">UI/UX</button>
+            <button class="filter-btn" data-filter="js">JavaScript</button>
+          </div>
+          <div class="filter-count" id="filterCount">Показано проектов: 6</div>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid">
+          <!-- Карточка 1 -->
+          <article class="project-card reveal delay-1" data-category="web" data-id="0">
+            <div class="project-preview preview-1">
+              <span class="preview-cat">Веб-сайты</span>
+              <span class="preview-title-big">improve.</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Портфолио IT-разработчика</h3>
+              <p class="project-desc">Редакционный нео-минимализм, светлая и тёмная темы, 3D-анимация карточки и плавные переходы.</p>
+              <div class="project-footer">
+                <div class="project-tags">
+                  <span class="mini-tag">HTML5</span>
+                  <span class="mini-tag">CSS3</span>
+                  <span class="mini-tag">JS</span>
+                </div>
+                <span class="open-arrow">Подробнее →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 2 -->
+          <article class="project-card reveal delay-2" data-category="uiux" data-id="1">
+            <div class="project-preview preview-2">
+              <span class="preview-cat">UI/UX</span>
+              <span class="preview-title-big">FinGrid</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Дизайн-система дашборда</h3>
+              <p class="project-desc">Набор адаптивных компонентов, таблиц и графиков для финансового веб-приложения.</p>
+              <div class="project-footer">
+                <div class="project-tags">
+                  <span class="mini-tag">Figma</span>
+                  <span class="mini-tag">CSS Grid</span>
+                </div>
+                <span class="open-arrow">Подробнее →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 3 -->
+          <article class="project-card reveal delay-3" data-category="js" data-id="2">
+            <div class="project-preview preview-3">
+              <span class="preview-cat">JavaScript</span>
+              <span class="preview-title-big">TaskFlow</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Канбан-трекер задач</h3>
+              <p class="project-desc">Интерактивное приложение с фильтрацией, сохранением в localStorage и статусами задач.</p>
+              <div class="project-footer">
+                <div class="project-tags">
+                  <span class="mini-tag">ES6+</span>
+                  <span class="mini-tag">Storage</span>
+                </div>
+                <span class="open-arrow">Подробнее →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 4 -->
+          <article class="project-card reveal delay-1" data-category="web" data-id="3">
+            <div class="project-preview preview-4">
+              <span class="preview-cat">Веб-сайты</span>
+              <span class="preview-title-big">Nordic Lab</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Лендинг IT-студии</h3>
+              <p class="project-desc">Многосекционный промо-сайт с микро-анимациями, адаптивным меню и формой заявки.</p>
+              <div class="project-footer">
+                <div class="project-tags">
+                  <span class="mini-tag">HTML</span>
+                  <span class="mini-tag">Motion</span>
+                </div>
+                <span class="open-arrow">Подробнее →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 5 -->
+          <article class="project-card reveal delay-2" data-category="js" data-id="4">
+            <div class="project-preview preview-5">
+              <span class="preview-cat">JavaScript</span>
+              <span class="preview-title-big">Weatherly</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Виджет прогноза погоды</h3>
+              <p class="project-desc">Асинхронная загрузка данных, переключение единиц измерения и динамические иконки.</p>
+              <div class="project-footer">
+                <div class="project-tags">
+                  <span class="mini-tag">Fetch API</span>
+                  <span class="mini-tag">Async</span>
+                </div>
+                <span class="open-arrow">Подробнее →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 6 -->
+          <article class="project-card reveal delay-3" data-category="uiux" data-id="5">
+            <div class="project-preview preview-6">
+              <span class="preview-cat">UI/UX</span>
+              <span class="preview-title-big">MonoType</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Интерактивный гайд типографики</h3>
+              <p class="project-desc">Инструмент подбора шрифтовых пар, контрастности и масштаба заголовков для веб-страниц.</p>
+              <div class="project-footer">
+                <div class="project-tags">
+                  <span class="mini-tag">Typography</span>
+                  <span class="mini-tag">A11y</span>
+                </div>
+                <span class="open-arrow">Подробнее →</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- КОНТАКТЫ -->
+    <section id="contact">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-kicker">04 / Контакты</span>
+            <h2 class="section-title">Обсудим ваш проект</h2>
+          </div>
+          <p class="section-desc">Оставьте сообщение через форму или скопируйте электронную почту в один клик.</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info-card reveal delay-1">
+            <div>
+              <h3 style="font-size: 1.4rem; margin-bottom: 12px;">Открыт к сотрудничеству</h3>
+              <p style="color: var(--ink-secondary);">
+                Доступен для учебных, фриланс-проектов и стажировок в направлении Frontend-разработки и UI/UX-дизайна.
+              </p>
+            </div>
+
+            <div class="email-box">
+              <span class="email-text" id="emailAddress">hello@improve-dev.ru</span>
+              <button class="copy-btn" id="copyEmailBtn" type="button">Копировать</button>
+            </div>
+          </div>
+
+          <div class="contact-form-card reveal delay-2">
+            <form id="contactForm" novalidate>
+              <div class="form-group">
+                <label for="name">Ваше имя</label>
+                <input class="form-control" type="text" id="name" placeholder="Например, Алексей">
+                <div class="field-error" id="nameError">Пожалуйста, введите ваше имя (минимум 2 символа).</div>
+              </div>
+
+              <div class="form-group">
+                <label for="email">Электронная почта</label>
+                <input class="form-control" type="email" id="email" placeholder="example@mail.ru">
+                <div class="field-error" id="emailError">Введите корректный адрес электронной почты.</div>
+              </div>
+
+              <div class="form-group">
+                <label for="message">Сообщение</label>
+                <textarea class="form-control" id="message" placeholder="Расскажите о вашей задаче или вопросе..."></textarea>
+                <div class="field-error" id="messageError">Сообщение должно содержать минимум 10 символов.</div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Отправить сообщение →
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ПОДВАЛ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>improve</strong> © 2026 — Портфолио IT-разработчика</div>
+      <button class="back-to-top" id="backToTop" type="button">Наверх ↑</button>
+    </div>
+  </footer>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПРОЕКТА -->
+  <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Закрыть окно">×</button>
+      <div class="modal-banner preview-1" id="modalBanner">
+        <span class="preview-cat" id="modalCategory">Категория</span>
+      </div>
+      <div class="modal-content">
+        <h3 id="modalTitle">Название проекта</h3>
+        <p id="modalDesc" style="color: var(--ink-secondary);"></p>
+
+        <div>
+          <h4>Архитектура и особенности</h4>
+          <ul class="modal-features" id="modalFeatures"></ul>
+        </div>
+
+        <div class="project-tags" id="modalTags"></div>
+
+        <div class="modal-actions">
+          <a href="#contact" class="btn btn-primary" id="modalCta">Обсудить похожий проект</a>
+          <button class="btn btn-secondary" type="button" id="modalCloseBtn">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST УВЕДОМЛЕНИЕ -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastText">Готово!</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* 1. ДАННЫЕ ПРОЕКТОВ ДЛЯ МОДАЛЬНОГО ОКНА */
+      const projectsData = [
+        {
+          title: 'Портфолио IT-разработчика «improve»',
+          category: 'Веб-сайты',
+          bannerClass: 'preview-1',
+          desc: 'Современный персональный сайт в стиле редакционного нео-минимализма. Разработан как автономное веб-приложение с плавными анимациями и адаптивной вёрсткой.',
+          features: [
+            'Светлая и тёмная темы на CSS-переменных с сохранением выбора в localStorage.',
+            'Интерактивная 3D-карточка в Hero-секции с орбитальными кольцами.',
+            'Плавное появление элементов при скролле (IntersectionObserver).',
+            'Фильтрация проектов, модальные окна и валидация формы без перезагрузки.'
+          ],
+          tags: ['HTML5', 'CSS3', 'JavaScript ES6+', 'UI/UX']
+        },
+        {
+          title: 'Дизайн-система дашборда FinGrid',
+          category: 'UI/UX',
+          bannerClass: 'preview-2',
+          desc: 'Единая библиотека интерфейсных компонентов для аналитических панелей: карточки метрик, таблицы данных и адаптивная сетка.',
+          features: [
+            'Токены цветов, отступов и типографики для быстрого масштабирования.',
+            'Продуманная контрастность элементов по стандартам доступности.',
+            'Состояния hover, focus, active и disabled для всех контролов.'
+          ],
+          tags: ['Figma', 'CSS Grid', 'Design Tokens']
+        },
+        {
+          title: 'Канбан-трекер задач TaskFlow',
+          category: 'JavaScript',
+          bannerClass: 'preview-3',
+          desc: 'Клиентское приложение для управления личными задачами с разделением на статусы «К выполнению», «В работе» и «Готово».',
+          features: [
+            'Мгновенное добавление, удаление и смена статуса карточек.',
+            'Автоматическое сохранение состояния в браузерном localStorage.',
+            'Быстрый поиск и фильтрация по приоритету задач.'
+          ],
+          tags: ['JavaScript', 'DOM API', 'localStorage']
+        },
+        {
+          title: 'Лендинг IT-студии Nordic Lab',
+          category: 'Веб-сайты',
+          bannerClass: 'preview-4',
+          desc: 'Презентационный сайт для технологической команды с акцентом на типографику, скорость загрузки и мобильный UX.',
+          features: [
+            'Адаптивная вёрстка под разрешения от 320px до 1920px.',
+            'Плавная навигация по якорям с подсветкой активного раздела.',
+            'Лёгкий вес страницы без сторонних тяжёлых фреймворков.'
+          ],
+          tags: ['HTML5', 'Responsive', 'Animations']
+        },
+        {
+          title: 'Виджет прогноза погоды Weatherly',
+          category: 'JavaScript',
+          bannerClass: 'preview-5',
+          desc: 'Компактный веб-виджет с асинхронным получением данных, обработкой ошибок сети и плавной сменой карточек прогноза.',
+          features: [
+            'Использование async/await и Fetch API с обработкой ошибок.',
+            'Переключение шкалы температуры (°C / °F).',
+            'Динамическое изменение градиентного фона под погодные условия.'
+          ],
+          tags: ['Fetch API', 'Async/Await', 'UI']
+        },
+        {
+          title: 'Интерактивный гайд типографики MonoType',
+          category: 'UI/UX',
+          bannerClass: 'preview-6',
+          desc: 'Мини-инструмент для проверки читаемости текста, сочетаемости шрифтовых пар и иерархии заголовков.',
+          features: [
+            'Предпросмотр сочетаний гротеска и моноширинного шрифта.',
+            'Адаптивный расчёт межстрочного интервала и ширины строки.',
+            'Копирование готовых CSS-правил в один клик.'
+          ],
+          tags: ['Typography', 'A11y', 'CSS Variables']
+        }
+      ];
+
+      /* 2. ПЕРЕКЛЮЧЕНИЕ ТЕМЫ (LIGHT / DARK + localStorage) */
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const savedTheme = localStorage.getItem('improve_theme') || 'light';
+      root.setAttribute('data-theme', savedTheme);
+
+      themeToggle.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('improve_theme', next);
+        themeToggle.classList.remove('spinning');
+        void themeToggle.offsetWidth;
+        themeToggle.classList.add('spinning');
+      });
+
+      /* 3. МОБИЛЬНОЕ МЕНЮ */
+      const menuBtn = document.getElementById('menuBtn');
+      const mobileNav = document.getElementById('mobileNav');
+      menuBtn.addEventListener('click', () => {
+        menuBtn.classList.toggle('open');
+        mobileNav.classList.toggle('open');
+      });
+      document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => {
+          menuBtn.classList.remove('open');
+          mobileNav.classList.remove('open');
+        });
+      });
+
+      /* 4. ПРОГРЕСС-БАР ЧТЕНИЯ И ТЕНЬ ШАПКИ */
+      const scrollProgress = document.getElementById('scrollProgress');
+      const header = document.getElementById('header');
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        scrollProgress.style.width = pct + '%';
+        header.classList.toggle('scrolled', scrollTop > 24);
+      }, { passive: true });
+
+      /* 5. КАСТОМНЫЙ КУРСОР И СПОТЛАЙТ В HERO */
+      const cursorDot = document.getElementById('cursorDot');
+      const hero = document.getElementById('home');
+      const spotlight = document.getElementById('heroSpotlight');
+      const heroCard = document.getElementById('heroCard');
+
+      window.addEventListener('mousemove', (e) => {
+        cursorDot.style.left = e.clientX + 'px';
+        cursorDot.style.top = e.clientY + 'px';
+        cursorDot.classList.add('active');
+      });
+
+      document.querySelectorAll('a, button, .project-card').forEach(el => {
+        el.addEventListener('mouseenter', () => cursorDot.classList.add('hovering'));
+        el.addEventListener('mouseleave', () => cursorDot.classList.remove('hovering'));
+      });
+
+      hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        spotlight.style.left = x + 'px';
+        spotlight.style.top = y + 'px';
+
+        if (heroCard && window.innerWidth > 960) {
+          const cardRect = heroCard.getBoundingClientRect();
+          const cx = e.clientX - cardRect.left - cardRect.width / 2;
+          const cy = e.clientY - cardRect.top - cardRect.height / 2;
+          const rx = Math.max(-10, Math.min(10, -cy / 24));
+          const ry = Math.max(-10, Math.min(10, cx / 24));
+          heroCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+        }
+      });
+
+      hero.addEventListener('mouseleave', () => {
+        if (heroCard) heroCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+
+      /* 6. ПОДСВЕТКА АКТИВНОГО РАЗДЕЛА (IntersectionObserver) */
+      const sections = document.querySelectorAll('main section[id]');
+      const navLinks = document.querySelectorAll('.nav-link, .mobile-link');
+      const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach(link => {
+              link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+            });
+          }
+        });
+      }, { rootMargin: '-40% 0px -50% 0px' });
+      sections.forEach(sec => navObserver.observe(sec));
+
+      /* 7. REVEAL-АНИМАЦИИ, ШКАЛЫ НАВЫКОВ И СЧЁТЧИКИ */
+      const revealEls = document.querySelectorAll('.reveal');
+      const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+
+            // Анимация прогресс-баров внутри блока
+            entry.target.querySelectorAll('.progress-fill').forEach(bar => {
+              bar.style.width = bar.dataset.width;
+            });
+
+            // Анимация счётчиков внутри блока
+            entry.target.querySelectorAll('.stat-num[data-target]').forEach(counter => {
+              if (counter.dataset.animated) return;
+              counter.dataset.animated = '1';
+              const target = parseInt(counter.dataset.target, 10);
+              const suffix = counter.dataset.suffix || '';
+              let current = 0;
+              const step = Math.max(1, Math.ceil(target / 45));
+              const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                  counter.textContent = target + suffix;
+                  clearInterval(timer);
+                } else {
+                  counter.textContent = current + suffix;
+                }
+              }, 26);
+            });
+
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      revealEls.forEach(el => revealObserver.observe(el));
+
+      /* 8. ФИЛЬТРАЦИЯ ПРОЕКТОВ */
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const projectCards = document.querySelectorAll('.project-card');
+      const filterCount = document.getElementById('filterCount');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const filter = btn.dataset.filter;
+          let count = 0;
+
+          projectCards.forEach(card => {
+            const match = filter === 'all' || card.dataset.category === filter;
+            card.classList.toggle('hidden', !match);
+            if (match) {
+              count++;
+              card.classList.add('visible');
+            }
+          });
+          filterCount.textContent = `Показано проектов: ${count}`;
+        });
+      });
+
+      /* 9. МОДАЛЬНОЕ ОКНО ПРОЕКТА */
+      const modalBackdrop = document.getElementById('projectModal');
+      const modalBanner = document.getElementById('modalBanner');
+      const modalCategory = document.getElementById('modalCategory');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const modalFeatures = document.getElementById('modalFeatures');
+      const modalTags = document.getElementById('modalTags');
+
+      function openModal(id) {
+        const data = projectsData[id];
+        if (!data) return;
+        modalBanner.className = 'modal-banner ' + data.bannerClass;
+        modalCategory.textContent = data.category;
+        modalTitle.textContent = data.title;
+        modalDesc.textContent = data.desc;
+        modalFeatures.innerHTML = data.features.map(f => `<li>${f}</li>`).join('');
+        modalTags.innerHTML = data.tags.map(t => `<span class="tag">${t}</span>`).join('');
+        modalBackdrop.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      projectCards.forEach(card => {
+        card.addEventListener('click', () => openModal(Number(card.dataset.id)));
+      });
+      document.getElementById('modalClose').addEventListener('click', closeModal);
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('modalCta').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+      });
+
+      /* 10. TOAST-УВЕДОМЛЕНИЕ */
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      let toastTimer;
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+      }
+
+      /* 11. КОПИРОВАНИЕ EMAIL В ОДИН КЛИК */
+      const copyEmailBtn = document.getElementById('copyEmailBtn');
+      const emailText = document.getElementById('emailAddress').textContent;
+      copyEmailBtn.addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = emailText;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Email скопирован в буфер обмена!');
+      });
+
+      /* 12. ВАЛИДАЦИЯ ФОРМЫ ОБРАТНОЙ СВЯЗИ */
+      const contactForm = document.getElementById('contactForm');
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const messageInput = document.getElementById('message');
+
+      function setError(input, errorId, show) {
+        input.classList.toggle('error', show);
+        document.getElementById(errorId).classList.toggle('visible', show);
+      }
+
+      function validateForm() {
+        const nameOk = nameInput.value.trim().length >= 2;
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+        const msgOk = messageInput.value.trim().length >= 10;
+
+        setError(nameInput, 'nameError', !nameOk);
+        setError(emailInput, 'emailError', !emailOk);
+        setError(messageInput, 'messageError', !msgOk);
+        return nameOk && emailOk && msgOk;
+      }
+
+      [nameInput, emailInput, messageInput].forEach(input => {
+        input.addEventListener('input', () => {
+          if (input.classList.contains('error')) validateForm();
+        });
+      });
+
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (validateForm()) {
+          contactForm.reset();
+          showToast('Сообщение успешно отправлено!');
+        }
+      });
+
+      /* 13. КНОПКА «НАВЕРХ» */
+      document.getElementById('backToTop').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+</body>
+</html>
